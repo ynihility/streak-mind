@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreakMind — AI Habit Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3d;
+    --accent: #7c6fff;
+    --accent2: #ff6b9d;
+    --accent3: #00d9a0;
+    --text: #f0f0f8;
+    --text2: #8888aa;
+    --text3: #5555770;
+    --glow: rgba(124,111,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -20%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(124,111,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(0,217,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(124,111,255,0.4); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 140px 32px 80px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,111,255,0.12);
+    border: 1px solid rgba(124,111,255,0.3);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 28px;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    animation: fadeSlideUp 0.6s 0.1s ease both;
+  }
+  h1 .grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--text2);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    animation: fadeSlideUp 0.6s 0.2s ease both;
+    font-weight: 300;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+    animation: fadeSlideUp 0.6s 0.3s ease both;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--text2); margin-top: 2px; }
+  .stat-div { width: 1px; background: var(--border); }
+
+  /* APP CONTAINER */
+  .app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(124,111,255,0.4); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,111,255,0.5), transparent);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+
+  /* ADD HABIT */
+  .add-habit-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .habit-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .habit-input:focus { border-color: var(--accent); }
+  .habit-input::placeholder { color: var(--text2); }
+
+  .emoji-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    outline: none;
+    width: 52px;
+    text-align: center;
+  }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--accent), #9c8fff);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,111,255,0.4); }
+
+  /* HABIT LIST */
+  .habits-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .habit-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .habit-item.done {
+    border-color: rgba(0,217,160,0.3);
+    background: rgba(0,217,160,0.05);
+  }
+  .habit-item.done::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent3);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .habit-emoji { font-size: 1.5rem; flex-shrink: 0; }
+
+  .habit-info { flex: 1; }
+  .habit-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    transition: color 0.2s;
+  }
+  .habit-item.done .habit-name { color: var(--accent3); text-decoration: line-through; opacity: 0.7; }
+
+  .habit-streak {
+    font-size: 0.78rem;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .streak-fire { color: #ff9d4d; }
+
+  .habit-check {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .habit-item.done .habit-check {
+    background: var(--accent3);
+    border-color: var(--accent3);
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    opacity: 0;
+  }
+  .habit-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--accent2); background: rgba(255,107,157,0.1); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text2);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+  /* RIGHT COLUMN */
+  .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+  /* PROGRESS RING */
+  .progress-card { text-align: center; }
+  .ring-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 20px auto;
+  }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 12; }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .ring-label { font-size: 0.7rem; color: var(--text2); margin-top: 2px; }
+
+  .progress-msg {
+    font-size: 0.85rem;
+    color: var(--text2);
+    line-height: 1.5;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 4px;
+    text-align: left;
+  }
+  .progress-msg strong { color: var(--accent); font-weight: 500; }
+
+  /* AI INSIGHT */
+  .ai-card {}
+  .ai-bubble {
+    background: linear-gradient(135deg, rgba(124,111,255,0.1), rgba(255,107,157,0.05));
+    border: 1px solid rgba(124,111,255,0.2);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--text2);
+    margin-top: 4px;
+    min-height: 80px;
+    position: relative;
+  }
+  .ai-bubble .ai-typing {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .ai-dot {
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+  .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .ai-refresh {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    justify-content: center;
+  }
+  .ai-refresh:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* WEEKLY HEATMAP */
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .heatmap-day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    color: var(--text2);
+    flex-direction: column;
+    gap: 3px;
+    transition: all 0.3s;
+  }
+  .heatmap-day.active {
+    background: rgba(124,111,255,0.2);
+    border-color: rgba(124,111,255,0.4);
+  }
+  .heatmap-day.today {
+    border-color: var(--accent);
+    background: rgba(124,111,255,0.15);
+  }
+  .day-label { font-size: 0.6rem; color: var(--text2); }
+  .day-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* PRICING TEASER */
+  .pricing-card {
+    background: linear-gradient(135deg, rgba(124,111,255,0.15), rgba(255,107,157,0.08));
+    border: 1px solid rgba(124,111,255,0.3);
+  }
+  .price-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 12px 0 4px;
+  }
+  .price-tag span { font-size: 1rem; font-weight: 400; color: var(--text2); }
+  .price-desc { font-size: 0.82rem; color: var(--text2); margin-bottom: 16px; line-height: 1.5; }
+  .upgrade-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .upgrade-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,111,255,0.4); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-size: 0.85rem;
+    color: var(--text);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 110px 20px 60px; }
+    .app-container { padding: 0 20px 60px; }
+    .app-grid { grid-template-columns: 1fr; }
+    .right-col { order: -1; }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Streak<span>Mind</span></div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showUpgrade()">✦ Go Pro — $4.99/mo</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">🌍 #1 AI Habit Tracker · 2026</div>
+  <h1>Build habits that<br><span class="grad">actually stick</span></h1>
+  <p class="hero-sub">Your AI coach analyzes your patterns and gives personalized insights — so you stop breaking streaks and start building the life you want.</p>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">2.4<span>M</span></div>
+      <div class="stat-label">Active users worldwide</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-num">89<span>%</span></div>
+      <div class="stat-label">Streak retention rate</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-num">$4<span>.99</span></div>
+      <div class="stat-label">Pro / month</div>
+    </div>
+  </div>
+</section>
+
+<div class="app-container">
+  <div class="app-grid">
+
+    <!-- LEFT: HABITS -->
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Today's Habits</div>
+
+        <div class="add-habit-form">
+          <select class="emoji-select" id="emojiSelect">
+            <option>💪</option><option>📚</option><option>🧘</option><option>💧</option>
+            <option>🏃</option><option>🎯</option><option>✍️</option><option>🌅</option>
+            <option>🥗</option><option>😴</option><option>🎸</option><option>🧠</option>
+          </select>
+          <input class="habit-input" id="habitInput" placeholder="Add a new habit..." maxlength="40">
+          <button class="add-btn" onclick="addHabit()">+ Add</button>
+        </div>
+
+        <div class="habits-list" id="habitsList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+
+      <!-- PROGRESS RING -->
+      <div class="card progress-card">
+        <div class="card-title"><span class="dot"></span> Today's Progress</div>
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="140" height="140" viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c6fff"/>
+                <stop offset="100%" stop-color="#ff6b9d"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="70" cy="70" r="54"/>
+            <circle class="ring-fg" id="ringFg" cx="70" cy="70" r="54"
+              stroke-dasharray="339.3"
+              stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-pct" id="ringPct">0%</div>
+            <div class="ring-label">complete</div>
+          </div>
+        </div>
+        <div class="progress-msg" id="progressMsg">
+          Add your first habit to get started! 🚀
+        </div>
+      </div>
+
+      <!-- AI INSIGHT -->
+      <div class="card ai-card">
+        <div class="card-title"><span class="dot"></span> AI Coach Insight</div>
+        <div class="ai-bubble" id="aiBubble">
+          <div class="ai-typing">
+            <div class="ai-dot"></div>
+            <div class="ai-dot"></div>
+            <div class="ai-dot"></div>
+          </div>
+        </div>
+        <button class="ai-refresh" onclick="refreshInsight()">↻ New insight</button>
+      </div>
+
+      <!-- WEEKLY HEATMAP -->
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Weekly View</div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+
+      <!-- PRO UPGRADE -->
+      <div class="card pricing-card">
+        <div class="card-title"><span class="dot" style="background:var(--accent2)"></span> StreakMind Pro</div>
+        <div class="price-tag">$4.99 <span>/ month</span></div>
+        <div class="price-desc">Unlimited habits, advanced AI coaching, detailed analytics, and export to Apple Health & Google Fit.</div>
+        <button class="upgrade-btn" onclick="showUpgrade()">✦ Upgrade to Pro</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">🎉</span>
+  <span id="toastMsg">Habit added!</span>
+</div>
+
+<script>
+// === STATE ===
+let habits = JSON.parse(localStorage.getItem('sm_habits') || '[]');
+if (habits.length === 0) {
+  habits = [
+    { id: 1, emoji: '💧', name: 'Drink 8 glasses of water', done: false, streak: 7 },
+    { id: 2, emoji: '📚', name: 'Read for 20 minutes', done: false, streak: 3 },
+    { id: 3, emoji: '🧘', name: 'Morning meditation', done: true, streak: 14 },
+  ];
+  save();
+}
+
+const insights = [
+  "🔥 Your <strong>morning habits</strong> have a 2.3× higher completion rate than evening ones. Schedule new habits before noon.",
+  "📈 Users with <strong>3–5 daily habits</strong> have 67% better retention than those with 10+. Quality over quantity!",
+  "💡 Your streak is strongest on <strong>Tuesdays and Thursdays</strong>. Use those days to build momentum for the week.",
+  "🧠 Research shows habits take <strong>66 days on average</strong> to form — you're building something real. Keep going!",
+  "⚡ You tend to complete habits in <strong>clusters</strong>. Try habit stacking: link a new habit to one you already do.",
+  "🌅 Your best completion window is <strong>7–9 AM</strong>. Front-loading your habits sets a positive tone for the day.",
+  "🎯 Completing even <strong>1 habit per day</strong> keeps your streak psychology intact. Don't break the chain!",
+];
+
+let currentInsight = 0;
+const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const today = new Date().getDay();
+
+function save() {
+  localStorage.setItem('sm_habits', JSON.stringify(habits));
+}
+
+function addHabit() {
+  const input = document.getElementById('habitInput');
+  const emoji = document.getElementById('emojiSelect').value;
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+
+  habits.push({ id: Date.now(), emoji, name, done: false, streak: 0 });
+  save();
+  render();
+  input.value = '';
+  showToast('✨', `"${name}" added!`);
+}
+
+function toggleHabit(id) {
+  const h = habits.find(x => x.id === id);
+  if (!h) return;
+  h.done = !h.done;
+  if (h.done) h.streak++;
+  else if (h.streak > 0) h.streak--;
+  save();
+  render();
+  if (h.done) showToast('🔥', `${h.emoji} Great job! Streak: ${h.streak} days`);
+}
+
+function deleteHabit(id) {
+  habits = habits.filter(x => x.id !== id);
+  save();
+  render();
+  showToast('🗑️', 'Habit removed');
+}
+
+function render() {
+  const list = document.getElementById('habitsList');
+
+  if (habits.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🌱</div>
+      <p>No habits yet.<br>Add your first habit above to begin your journey!</p>
+    </div>`;
+  } else {
+    list.innerHTML = habits.map(h => `
+      <div class="habit-item ${h.done ? 'done' : ''}" onclick="toggleHabit(${h.id})">
+        <div class="habit-emoji">${h.emoji}</div>
+        <div class="habit-info">
+          <div class="habit-name">${h.name}</div>
+          <div class="habit-streak">
+            <span class="streak-fire">🔥</span> ${h.streak} day streak
+          </div>
+        </div>
+        <div class="habit-check">${h.done ? '✓' : ''}</div>
+        <button class="delete-btn" onclick="event.stopPropagation(); deleteHabit(${h.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  updateProgress();
+  renderHeatmap();
+}
+
+function updateProgress() {
+  const total = habits.length;
+  const done = habits.filter(h => h.done).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  document.getElementById('ringPct').textContent = pct + '%';
+
+  const circ = 339.3;
+  const offset = circ - (pct / 100) * circ;
+  document.getElementById('ringFg').style.strokeDashoffset = offset;
+
+  const msg = document.getElementById('progressMsg');
+  if (total === 0) {
+    msg.innerHTML = 'Add your first habit to get started! 🚀';
+  } else if (pct === 0) {
+    msg.innerHTML = `You have <strong>${total} habit${total>1?'s':''}</strong> today. Let's get started! 💪`;
+  } else if (pct === 100) {
+    msg.innerHTML = `🏆 <strong>Perfect day!</strong> All ${total} habits complete. You're unstoppable!`;
+  } else {
+    msg.innerHTML = `<strong>${done}/${total}</strong> habits done — ${100-pct}% to go. You've got this!`;
+  }
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmapGrid');
+  const done = habits.filter(h => h.done).length;
+  const total = habits.length;
+
+  grid.innerHTML = days.map((d, i) => {
+    const isToday = i === today;
+    const isPast = i < today;
+    const pct = isToday
+      ? (total > 0 ? Math.round((done/total)*100) : 0)
+      : isPast ? Math.floor(Math.random() * 60 + 40) : 0;
+
+    const cls = isToday ? 'heatmap-day today' : isPast ? 'heatmap-day active' : 'heatmap-day';
+    const show = (isToday || isPast) && pct > 0;
+    return `<div class="${cls}">
+      <span class="day-label">${d}</span>
+      ${show ? `<span class="day-pct">${pct}%</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function refreshInsight() {
+  const bubble = document.getElementById('aiBubble');
+  bubble.innerHTML = `<div class="ai-typing">
+    <div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
+  </div>`;
+
+  setTimeout(() => {
+    currentInsight = (currentInsight + 1) % insights.length;
+    bubble.innerHTML = insights[currentInsight];
+  }, 900);
+}
+
+function showToast(icon, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function showUpgrade() {
+  showToast('✦', 'Pro plan coming soon — stay tuned!');
+}
+
+// Enter key
+document.getElementById('habitInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addHabit();
+});
+
+// Init
+render();
+setTimeout(refreshInsight, 600);
+</script>
+</body>
+</html>
